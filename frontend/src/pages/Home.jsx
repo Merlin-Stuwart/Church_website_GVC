@@ -10,7 +10,7 @@ import {
 import ChurchHeroSlider from '../components/ChurchHeroSlider';
 import ServiceCountdown from '../components/ServiceCountdown';
 import SermonPlayerModal from '../components/SermonPlayerModal';
-import { fetchSermons, fetchTestimonies, getStoredTestimonies } from '../api/client';
+import { fetchSermons, fetchTestimonies, getStoredSermons, getStoredTestimonies } from '../api/client';
 import { useChurch } from '../context/ChurchContext';
 
 function getHomeSermonThumb(sermon) {
@@ -26,8 +26,10 @@ function getHomeSermonThumb(sermon) {
 
 export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimonyModal }) {
   const { settings } = useChurch();
-  const [sermons, setSermons] = useState([]);
-  const [testimonies, setTestimonies] = useState([]);
+  const [sermons, setSermons] = useState(() => getStoredSermons());
+  const [testimonies, setTestimonies] = useState(() => getStoredTestimonies());
+  const [isLoadingSermons, setIsLoadingSermons] = useState(() => getStoredSermons().length === 0);
+  const [isLoadingTestimonies, setIsLoadingTestimonies] = useState(() => getStoredTestimonies().length === 0);
   const [selectedSermon, setSelectedSermon] = useState(null);
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [expandedTestimonies, setExpandedTestimonies] = useState({});
@@ -40,14 +42,65 @@ export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimo
   };
 
   useEffect(() => {
-    async function loadData() {
-      const sData = await fetchSermons();
-      if (Array.isArray(sData)) setSermons(sData);
+    let isMounted = true;
+    const retryTimers = [];
+    const retryDelays = [2500, 4500, 7000, 10000, 14000];
+    let sermonsSynced = false;
+    let testimoniesSynced = false;
 
-      const tData = await fetchTestimonies();
-      if (Array.isArray(tData)) setTestimonies(tData);
+    async function loadLiveHomeData(attempt = 0) {
+      const tasks = [];
+      if (!sermonsSynced) {
+        tasks.push(
+          fetchSermons().then((sData) => {
+            if (!isMounted) return;
+            if (Array.isArray(sData)) {
+              sermonsSynced = true;
+              setSermons(sData);
+              setIsLoadingSermons(false);
+            }
+          })
+        );
+      }
+      if (!testimoniesSynced) {
+        tasks.push(
+          fetchTestimonies({ returnNullOnError: true }).then((tData) => {
+            if (!isMounted) return;
+            if (Array.isArray(tData)) {
+              testimoniesSynced = true;
+              setTestimonies(tData);
+              setIsLoadingTestimonies(false);
+            }
+          })
+        );
+      }
+
+      if (tasks.length === 0) return;
+      await Promise.allSettled(tasks);
+      if (!isMounted) return;
+
+      if (!sermonsSynced || !testimoniesSynced) {
+        if (attempt < retryDelays.length) {
+          const timerId = setTimeout(() => {
+            if (isMounted) loadLiveHomeData(attempt + 1);
+          }, retryDelays[attempt]);
+          retryTimers.push(timerId);
+        } else {
+          setIsLoadingSermons(false);
+          setIsLoadingTestimonies(false);
+        }
+      }
     }
-    loadData();
+
+    loadLiveHomeData(0);
+
+    // Re-sync automatically when user returns to tab if initial live sync hasn't completed
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (!sermonsSynced || !testimoniesSynced) {
+        loadLiveHomeData(0);
+      }
+    };
 
     // Listen for instant real-time updates when testimonies or sermons change
     const handleTestimoniesUpdated = (e) => {
@@ -56,17 +109,27 @@ export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimo
       } else {
         setTestimonies(getStoredTestimonies());
       }
+      setIsLoadingTestimonies(false);
     };
     const handleSermonsUpdated = () => {
       fetchSermons().then(sData => {
-        if (Array.isArray(sData)) setSermons(sData);
+        if (isMounted && Array.isArray(sData)) {
+          setSermons(sData);
+          setIsLoadingSermons(false);
+        }
       });
     };
     window.addEventListener('gvc_testimonies_updated', handleTestimoniesUpdated);
     window.addEventListener('gvc_sermons_updated', handleSermonsUpdated);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     return () => {
+      isMounted = false;
+      retryTimers.forEach(clearTimeout);
       window.removeEventListener('gvc_testimonies_updated', handleTestimoniesUpdated);
       window.removeEventListener('gvc_sermons_updated', handleSermonsUpdated);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, []);
 
@@ -280,7 +343,32 @@ export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimo
           </Link>
         </div>
 
-        {sermons.length === 0 ? (
+        {sermons.length === 0 && isLoadingSermons ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-pulse">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <div className="aspect-video bg-slate-200" />
+              <div className="p-6 sm:p-8 space-y-3">
+                <div className="h-3 w-40 bg-slate-200 rounded" />
+                <div className="h-7 w-3/4 bg-slate-200 rounded" />
+                <div className="h-4 w-full bg-slate-100 rounded" />
+                <div className="h-10 w-52 bg-amber-200/70 rounded-xl mt-4" />
+              </div>
+            </div>
+            <div className="lg:col-span-5 space-y-4">
+              <div className="h-5 w-48 bg-slate-200 rounded" />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200/90 flex gap-4 items-center">
+                  <div className="w-28 h-20 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-24 bg-amber-100 rounded" />
+                    <div className="h-4 w-3/4 bg-slate-200 rounded" />
+                    <div className="h-3 w-1/2 bg-slate-100 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : sermons.length === 0 ? (
           <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center max-w-xl mx-auto shadow-sm">
             <BookOpen className="w-10 h-10 text-amber-500 mx-auto mb-3 opacity-80" />
             <h3 className="font-serif font-bold text-lg text-slate-900 mb-1.5">No Sermons Published Yet</h3>
@@ -456,6 +544,30 @@ export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimo
 
             const remaining = testimonies.filter(t => !featuredSelected.some(ft => String(ft.id) === String(t.id) || String(ft._id) === String(t.id)));
             const homeDisplayTestimonies = [...featuredSelected, ...remaining].slice(0, 3);
+
+            if (homeDisplayTestimonies.length === 0 && isLoadingTestimonies) {
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="bg-white rounded-3xl border border-amber-200/80 p-6 shadow-sm space-y-4">
+                      <div className="h-5 w-28 bg-amber-100 rounded-full" />
+                      <div className="space-y-2">
+                        <div className="h-4 w-full bg-slate-200 rounded" />
+                        <div className="h-4 w-5/6 bg-slate-200 rounded" />
+                        <div className="h-4 w-2/3 bg-slate-100 rounded" />
+                      </div>
+                      <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-amber-100" />
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3.5 w-28 bg-slate-200 rounded" />
+                          <div className="h-3 w-20 bg-slate-100 rounded" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            }
 
             if (homeDisplayTestimonies.length === 0) {
               return (

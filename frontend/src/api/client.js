@@ -39,6 +39,29 @@ export async function fetchSystemStatus() {
 }
 
 // SERMONS
+const SERMONS_STORAGE_KEY = 'gvc_sermons_v1';
+
+export function getStoredSermons() {
+  try {
+    if (typeof window !== 'undefined') {
+      const raw = localStorage.getItem(SERMONS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    }
+  } catch (e) {}
+  return [];
+}
+
+export function saveStoredSermons(list) {
+  try {
+    if (typeof window !== 'undefined' && Array.isArray(list)) {
+      localStorage.setItem(SERMONS_STORAGE_KEY, JSON.stringify(list));
+    }
+  } catch (e) {}
+}
+
 export async function fetchSermons(params = {}) {
   try {
     const query = new URLSearchParams();
@@ -48,7 +71,12 @@ export async function fetchSermons(params = {}) {
 
     const res = await fetch(`${API_BASE_URL}/api/sermons?${query.toString()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error('Failed to fetch sermons');
-    return await res.json();
+    const data = await res.json();
+    const isUnfiltered = !params.q && (!params.category || params.category === 'All') && (!params.series || params.series === 'All');
+    if (isUnfiltered && Array.isArray(data)) {
+      saveStoredSermons(data);
+    }
+    return data;
   } catch (err) {
     console.warn('Backend unavailable, using fallback sermons', err);
     return null;
@@ -502,7 +530,7 @@ export function saveStoredTestimonies(list) {
   } catch (e) {}
 }
 
-export async function fetchTestimonies() {
+export async function fetchTestimonies(options = {}) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/testimonies`, { cache: 'no-store' });
     if (res.ok) {
@@ -516,8 +544,10 @@ export async function fetchTestimonies() {
         return normalized;
       }
     }
+    if (options.returnNullOnError) return null;
   } catch (err) {
     console.warn('Backend unavailable, using stored testimonies', err);
+    if (options.returnNullOnError) return null;
   }
   return getStoredTestimonies();
 }
