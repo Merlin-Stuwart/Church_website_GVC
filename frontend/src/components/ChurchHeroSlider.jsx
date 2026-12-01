@@ -76,18 +76,23 @@ export default function ChurchHeroSlider({ onOpenPlanVisit, onWatchSermon }) {
     associatePastorImg: settings.associatePastorImage || settings.youthPastorImage || '/images/franklin.jpg',
   };
 
+  // Admin-controlled toggle: whether to show upcoming event slide in Hero (default: true)
+  const showEventSlide = settings.showEventSlide !== false;
+
   // Filter active events whose deadline has not expired, sorted by closest upcoming date first!
-  const activeUpcomingEvents = getSortedActiveEvents(events);
+  const activeUpcomingEvents = showEventSlide ? getSortedActiveEvents(events) : [];
 
   // Dedicated Event Slides: Show ONLY the immediate next upcoming event (closest to current date!)
-  const eventSlides = activeUpcomingEvents.slice(0, 1).map((evt, idx) => ({
-    id: `slide-event-${evt.id || idx}`,
-    isEventSlide: true,
-    event: evt,
-  }));
+  const eventSlides = showEventSlide
+    ? activeUpcomingEvents.slice(0, 1).map((evt, idx) => ({
+        id: `slide-event-${evt.id || idx}`,
+        isEventSlide: true,
+        event: evt,
+      }))
+    : [];
 
-  // Build full slides list: Slide 1 (Church & Pastors), Slide 2 (Immediate Next Upcoming Event)
-  // If NO active events exist, ONLY show the 1 main church slide (NO automatic fallback or dummy slides!)
+  // Build full slides list: Slide 1 (Church & Pastors), Slide 2 (Immediate Next Upcoming Event when enabled)
+  // If disabled or NO active events exist, ONLY show the 1 main church slide!
   const slides = eventSlides.length > 0 
     ? [mainChurchSlide, ...eventSlides]
     : [mainChurchSlide];

@@ -99,6 +99,7 @@ site_settings_cache: Dict[str, Any] = {
     "core_beliefs": None,
     "leadership_team": None,
     "slider_speed_seconds": 3,
+    "show_event_slide": True,
     "featured_home_testimony_ids": ["testimony-1", "testimony-2", "testimony-3"],
     "founded_year": "1998",
     "pastor_welcome_badge": "A Personal Word from Our Pastoral Leadership",
@@ -186,6 +187,7 @@ class SettingsUpdateRequest(BaseModel):
     core_beliefs: Optional[List[Dict[str, Any]]] = None
     leadership_team: Optional[List[Dict[str, Any]]] = None
     slider_speed_seconds: Optional[int] = None
+    show_event_slide: Optional[bool] = None
     featured_home_testimony_ids: Optional[List[str]] = None
     founded_year: Optional[str] = None
     pastor_welcome_badge: Optional[str] = None

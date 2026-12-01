@@ -136,6 +136,7 @@ export default function AdminDashboard() {
     razorpayKeyId: settings.razorpayKeyId || settings.razorpay_key_id || '',
     razorpayKeySecret: '',
     sliderSpeedSeconds: settings.sliderSpeedSeconds || 3,
+    showEventSlide: settings.showEventSlide !== false,
     featuredHomeTestimonyIds: settings.featuredHomeTestimonyIds || ['testimony-1', 'testimony-2', 'testimony-3'],
     churchStats: Array.isArray(settings.churchStats) ? settings.churchStats : CHURCH_STATS,
     milestones: Array.isArray(settings.milestones) ? settings.milestones : DEFAULT_MILESTONES,
@@ -289,6 +290,7 @@ export default function AdminDashboard() {
       razorpayKeyId: settings.razorpayKeyId || settings.razorpay_key_id || '',
       razorpayKeySecret: '',
       sliderSpeedSeconds: settings.sliderSpeedSeconds || 3,
+      showEventSlide: settings.showEventSlide !== false,
       featuredHomeTestimonyIds: settings.featuredHomeTestimonyIds || ['testimony-1', 'testimony-2', 'testimony-3'],
       churchStats: Array.isArray(settings.churchStats) ? settings.churchStats : CHURCH_STATS,
       milestones: Array.isArray(settings.milestones) ? settings.milestones : DEFAULT_MILESTONES,
@@ -2232,64 +2234,113 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* HERO SLIDER AUTO-SWITCH SPEED CUSTOMIZER */}
-                <div className="p-5 rounded-2xl bg-slate-900 border-2 border-amber-400/40 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="text-xs uppercase tracking-wider font-extrabold text-amber-400 flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-amber-400" />
-                        <span>Hero Slider Auto-Switch Speed (Seconds)</span>
-                      </span>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        எத்தனை வினாடிக்கு ஒருமுறை Hero Slide தானாக மாற வேண்டும்? (Slider switch interval in seconds)
+                {/* HERO EVENT SLIDE ENABLE/DISABLE & AUTO-SWITCH SPEED CUSTOMIZER */}
+                <div className="p-5 rounded-2xl bg-slate-900 border-2 border-amber-400/40 space-y-5">
+
+                  {/* HERO UPCOMING EVENT SLIDE TOGGLE */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs uppercase tracking-wider font-extrabold text-amber-400 flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-amber-400" />
+                          <span>Hero Upcoming Event Slide</span>
+                        </span>
+                        <span
+                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                            siteForm.showEventSlide !== false
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                              : 'bg-slate-800 text-slate-300 border-slate-700'
+                          }`}
+                        >
+                          {siteForm.showEventSlide !== false ? 'Enabled • Auto-Slides' : 'Disabled • Main Slide Only'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {siteForm.showEventSlide !== false
+                          ? 'Active upcoming events irundhaa Hero banner Main Slide + Event Slide-ah auto-move aagum. Events illaina Main Slide mattum kaattum.'
+                          : 'Disabled: Events irundhaalum illaanaalum, Home Hero-la Main Church Slide mattum static-ah kaattum.'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 self-start sm:self-auto">
-                      <span className="text-lg font-black text-slate-950 px-3.5 py-1 rounded-xl bg-amber-400 shadow-lg">
-                        {siteForm.sliderSpeedSeconds || 3}s
-                      </span>
-                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={siteForm.showEventSlide !== false}
+                      onClick={() => setSiteForm({ ...siteForm, showEventSlide: !(siteForm.showEventSlide !== false) })}
+                      className={`relative inline-flex h-8 w-16 shrink-0 items-center rounded-full border-2 transition-colors duration-200 cursor-pointer self-start sm:self-center ${
+                        siteForm.showEventSlide !== false
+                          ? 'bg-emerald-500 border-emerald-400'
+                          : 'bg-slate-800 border-slate-600'
+                      }`}
+                      title={siteForm.showEventSlide !== false ? 'Click to disable Hero Event Slide' : 'Click to enable Hero Event Slide'}
+                    >
+                      <span
+                        className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-md transition-transform duration-200 ${
+                          siteForm.showEventSlide !== false ? 'translate-x-8' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
                   </div>
 
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="range"
-                      min="1"
-                      max="15"
-                      step="1"
-                      value={siteForm.sliderSpeedSeconds || 3}
-                      onChange={(e) => setSiteForm({ ...siteForm, sliderSpeedSeconds: Math.max(1, Number(e.target.value)) })}
-                      className="flex-1 accent-amber-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
-                    />
-                    <div className="flex items-center gap-1.5 shrink-0">
+                  {/* SLIDER AUTO-SWITCH SPEED */}
+                  <div className={`space-y-4 transition-opacity ${siteForm.showEventSlide === false ? 'opacity-50' : ''}`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs uppercase tracking-wider font-extrabold text-amber-400 flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-amber-400" />
+                          <span>Hero Slider Auto-Switch Speed (Seconds)</span>
+                        </span>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          எத்தனை வினாடிக்கு ஒருமுறை Hero Slide தானாக மாற வேண்டும்? (Slider switch interval in seconds)
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <span className="text-lg font-black text-slate-950 px-3.5 py-1 rounded-xl bg-amber-400 shadow-lg">
+                          {siteForm.sliderSpeedSeconds || 3}s
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
                       <input
-                        type="number"
+                        type="range"
                         min="1"
-                        max="30"
+                        max="15"
+                        step="1"
                         value={siteForm.sliderSpeedSeconds || 3}
                         onChange={(e) => setSiteForm({ ...siteForm, sliderSpeedSeconds: Math.max(1, Number(e.target.value)) })}
-                        className="w-20 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-center text-sm focus:outline-none focus:border-amber-400"
+                        className="flex-1 accent-amber-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
                       />
-                      <span className="text-xs text-slate-400 font-bold">Sec</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <input
+                          type="number"
+                          min="1"
+                          max="30"
+                          value={siteForm.sliderSpeedSeconds || 3}
+                          onChange={(e) => setSiteForm({ ...siteForm, sliderSpeedSeconds: Math.max(1, Number(e.target.value)) })}
+                          className="w-20 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-center text-sm focus:outline-none focus:border-amber-400"
+                        />
+                        <span className="text-xs text-slate-400 font-bold">Sec</span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
-                    <span className="text-[11px] text-slate-400 font-semibold mr-1">Quick Presets:</span>
-                    {[2, 3, 4, 5, 7, 10].map((sec) => (
-                      <button
-                        key={sec}
-                        type="button"
-                        onClick={() => setSiteForm({ ...siteForm, sliderSpeedSeconds: sec })}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          Number(siteForm.sliderSpeedSeconds || 3) === sec
-                            ? 'bg-amber-400 text-slate-950 shadow-md font-extrabold scale-105'
-                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        }`}
-                      >
-                        {sec}s {sec === 3 ? '★ Recommended' : ''}
-                      </button>
-                    ))}
+                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
+                      <span className="text-[11px] text-slate-400 font-semibold mr-1">Quick Presets:</span>
+                      {[2, 3, 4, 5, 7, 10].map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setSiteForm({ ...siteForm, sliderSpeedSeconds: sec })}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            Number(siteForm.sliderSpeedSeconds || 3) === sec
+                              ? 'bg-amber-400 text-slate-950 shadow-md font-extrabold scale-105'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          {sec}s {sec === 3 ? '★ Recommended' : ''}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
