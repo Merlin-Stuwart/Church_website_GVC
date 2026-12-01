@@ -8,7 +8,7 @@ import { useChurch } from '../context/ChurchContext';
 
 export default function PrayerWall({ onOpenPrayerModal, onOpenTestimonyModal }) {
   const { settings } = useChurch();
-  const [testimonies, setTestimonies] = useState([]);
+  const [testimonies, setTestimonies] = useState(() => getStoredTestimonies());
   const [selectedType, setSelectedType] = useState('All');
   const [expandedTestimonies, setExpandedTestimonies] = useState({});
 

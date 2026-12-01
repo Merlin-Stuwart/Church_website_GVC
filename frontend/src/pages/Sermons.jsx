@@ -5,7 +5,7 @@ import {
   Calendar, Share2, Sparkles, Video, ArrowRight
 } from 'lucide-react';
 import SermonPlayerModal from '../components/SermonPlayerModal';
-import { fetchSermons } from '../api/client';
+import { fetchSermons, getStoredSermons } from '../api/client';
 
 function getSermonThumbnail(sermon) {
   if (sermon?.thumbnail && !sermon.thumbnail.includes('unsplash.com')) {
@@ -20,8 +20,8 @@ function getSermonThumbnail(sermon) {
 
 export default function Sermons() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [sermons, setSermons] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [sermons, setSermons] = useState(() => getStoredSermons());
+  const [loading, setLoading] = useState(() => getStoredSermons().length === 0);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedSeries, setSelectedSeries] = useState('All');
@@ -29,13 +29,16 @@ export default function Sermons() {
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
     async function loadSermons() {
-      setLoading(true);
+      const isFiltered = Boolean(searchTerm) || selectedCategory !== 'All' || selectedSeries !== 'All';
+      if (isFiltered) setLoading(true);
       const data = await fetchSermons({
         q: searchTerm,
         category: selectedCategory,
         series: selectedSeries
       });
+      if (!isMounted) return;
       if (Array.isArray(data)) {
         setSermons(data);
         const sharedId = searchParams.get('id');
@@ -52,11 +55,12 @@ export default function Sermons() {
 
     const timer = setTimeout(() => {
       loadSermons();
-    }, 250);
+    }, searchTerm ? 250 : 0);
 
     const handleSync = () => loadSermons();
     window.addEventListener('gvc_sermons_updated', handleSync);
     return () => {
+      isMounted = false;
       clearTimeout(timer);
       window.removeEventListener('gvc_sermons_updated', handleSync);
     };

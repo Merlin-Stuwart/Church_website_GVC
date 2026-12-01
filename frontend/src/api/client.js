@@ -41,17 +41,50 @@ export async function fetchSystemStatus() {
 // SERMONS
 const SERMONS_STORAGE_KEY = 'gvc_sermons_v1';
 
+const DEFAULT_SERMONS = [
+  {
+    id: 'sermon-koodaram-2',
+    title: 'கூடார பண்டிகை | Pastor Rajendran | Grace Victory Church | Session 2',
+    speaker: 'Pastor P. Rajendran',
+    date: '2026-11-14',
+    series: 'கூடாரப் பண்டிகை பெருவிழா',
+    scripture: 'யோவேல் 2:28-29',
+    summary: 'Grace Victory Church - கூடார பண்டிகை பெருவிழா இரண்டாம் நாள் ஆராதனை (Session 2). Pastor P. Rajendran அவர்களின் விசேஷித்த தேவ செய்தி.',
+    video_url: 'https://www.youtube.com/live/5lhYi5eM_Yw?si=SM2XuKbbKksV3nuO',
+    audio_url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    duration: 'Session 2',
+    category: 'கூடாரப் பண்டிகை',
+    language: 'Tamil',
+    thumbnail: 'https://img.youtube.com/vi/5lhYi5eM_Yw/hqdefault.jpg'
+  },
+  {
+    id: 'sermon-koodaram-1',
+    title: 'கூடார பண்டிகை | Pastor Rajendran | Grace Victory Church | Session 1',
+    speaker: 'Pastor P. Rajendran',
+    date: '2026-11-13',
+    series: 'கூடாரப் பண்டிகை பெருவிழா',
+    scripture: 'லேவியராகமம் 23:33-43',
+    summary: 'Grace Victory Church - கூடார பண்டிகை பெருவிழா முதல் நாள் ஆராதனை (Session 1). Pastor P. Rajendran அவர்களின் விசேஷித்த தேவ செய்தி.',
+    video_url: 'https://www.youtube.com/live/Z4b_LfCPc_I?si=DIaZm-7InVikYkay',
+    audio_url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    duration: 'Session 1',
+    category: 'கூடாரப் பண்டிகை',
+    language: 'Tamil',
+    thumbnail: 'https://img.youtube.com/vi/Z4b_LfCPc_I/hqdefault.jpg'
+  }
+];
+
 export function getStoredSermons() {
   try {
     if (typeof window !== 'undefined') {
       const raw = localStorage.getItem(SERMONS_STORAGE_KEY);
-      if (raw) {
+      if (raw !== null) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed;
       }
     }
   } catch (e) {}
-  return [];
+  return DEFAULT_SERMONS;
 }
 
 export function saveStoredSermons(list) {
@@ -508,17 +541,30 @@ export async function clickPrayCount(prayerId) {
 // TESTIMONIES (SEPARATE DATABASE COLLECTION)
 const TESTIMONIES_STORAGE_KEY = 'gvc_testimonies_v2';
 
+const DEFAULT_TESTIMONIES = [
+  {
+    id: 'testimony-2db2a0de',
+    name: 'Brother Merlin Stuwart',
+    story: "**Praise the Lord, everyone!**\n\nFirst of all, I thank Almighty God for His endless love, grace, and blessings in my life.\n\nI was praying and trusting God for a good job opportunity. Even though I faced some challenges, I never lost my faith in Him. By God's grace, I have now been blessed with a job.\n\nI truly believe that this opportunity is a blessing from God. I am so thankful to Jesus for guiding me, strengthening me, and answering my prayers.\n\nI also thank everyone who prayed for me and supported me.\n\nAll glory, honor, and praise belong to Jesus Christ. Amen!",
+    type: 'Financial Breakthrough',
+    date: '2026-11-23',
+    location: 'Vattamalai',
+    featured_home: false,
+    is_active: true
+  }
+];
+
 export function getStoredTestimonies() {
   try {
     if (typeof window !== 'undefined') {
       const raw = localStorage.getItem(TESTIMONIES_STORAGE_KEY);
-      if (raw) {
+      if (raw !== null) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed;
       }
     }
   } catch (e) {}
-  return [];
+  return DEFAULT_TESTIMONIES;
 }
 
 export function saveStoredTestimonies(list) {

@@ -2,8 +2,8 @@ name: Keep Render Backend Awake
 
 on:
   schedule:
-    # Ping every 10 minutes so Render Free Tier never spins down (15-min idle limit)
-    - cron: '*/10 * * * *'
+    # Ping every 5 minutes so Render Free Tier never spins down even with GitHub cron jitter
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
