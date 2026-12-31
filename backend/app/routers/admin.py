@@ -102,6 +102,9 @@ site_settings_cache: Dict[str, Any] = {
     "show_event_slide": True,
     "featured_home_testimony_ids": ["testimony-1", "testimony-2", "testimony-3"],
     "founded_year": "1998",
+    "pastor_welcome_image": "/images/pastor_welcome.jpg",
+    "pastor_welcome_caption_subtitle": "Pastoral Leadership",
+    "pastor_welcome_caption_title": "",
     "pastor_welcome_badge": "A Personal Word from Our Pastoral Leadership",
     "pastor_welcome_title": "“You Were Born to Walk in Divine Favor and Supernatural Victory!”",
     "pastor_welcome_p1": "Beloved brother and sister, welcome to Grace Victory Church. For over 28 years, God has granted us the privilege of shepherding precious families across Vattamalai with love, truth, and the supernatural power of the Holy Spirit.",
@@ -190,6 +193,9 @@ class SettingsUpdateRequest(BaseModel):
     show_event_slide: Optional[bool] = None
     featured_home_testimony_ids: Optional[List[str]] = None
     founded_year: Optional[str] = None
+    pastor_welcome_image: Optional[str] = None
+    pastor_welcome_caption_subtitle: Optional[str] = None
+    pastor_welcome_caption_title: Optional[str] = None
     pastor_welcome_badge: Optional[str] = None
     pastor_welcome_title: Optional[str] = None
     pastor_welcome_p1: Optional[str] = None

@@ -241,33 +241,29 @@ export default function Home({ onOpenPlanVisit, onOpenPrayerModal, onOpenTestimo
           
           <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            {/* DUAL PASTORAL LEADERSHIP PHOTOS (SENIOR PASTOR & ELDER SON) */}
-            <div className="lg:col-span-5 relative grid grid-cols-2 gap-2 h-72 sm:h-96 lg:h-full min-h-[300px] sm:min-h-[400px] bg-slate-950 p-2 sm:p-2.5 rounded-t-3xl lg:rounded-none lg:rounded-l-3xl">
-              {/* Senior Pastor */}
-              <div className="relative h-full rounded-xl overflow-hidden shadow-lg border border-amber-400/20">
+            {/* SINGLE PASTORAL LEADERSHIP WELCOME PHOTO */}
+            <div className="lg:col-span-5 relative h-80 sm:h-[420px] lg:h-full min-h-[320px] sm:min-h-[420px] bg-slate-950 p-2 sm:p-2.5 rounded-t-3xl lg:rounded-none lg:rounded-l-3xl">
+              <div className="relative h-full w-full rounded-xl overflow-hidden shadow-lg border border-amber-400/20">
                 <img 
-                  src={settings.pastorImage || "/images/pastor.jpg"} 
-                  alt={settings.seniorPastor || "Pastor P. Rajendran - Senior Pastor"} 
+                  src={settings.pastorWelcomeImage || "/images/pastor_welcome.jpg"} 
+                  alt={settings.pastorWelcomeCaptionTitle || settings.seniorPastor || "Grace Victory Church Pastoral Leadership"} 
                   className="w-full h-full object-cover object-top filter brightness-105"
+                  onError={(e) => { e.target.src = '/images/pastor_welcome.jpg'; }}
                 />
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#041628]/95 via-[#041628]/60 to-transparent p-2 sm:p-3 text-white text-left">
-                  <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-amber-400 block">{settings.seniorPastorTitle || 'Founder & Senior Pastor'}</span>
-                  <h4 className="font-serif font-bold text-xs sm:text-sm text-white leading-tight">{settings.seniorPastor || 'Pastor P. Rajendran'}</h4>
-                </div>
-              </div>
-
-              {/* Second Pastor (Youth Pastor R. Franklin Rajendran) */}
-              <div className="relative h-full rounded-xl overflow-hidden shadow-lg border border-amber-400/20">
-                <img 
-                  src={settings.associatePastorImage || "/images/franklin.jpg"} 
-                  alt={settings.associatePastor || "Pastor R. Franklin Rajendran - Youth Pastor & Administrator"} 
-                  className="w-full h-full object-cover object-top filter brightness-105"
-                  onError={(e) => { e.target.src = '/images/franklin.jpg'; }}
-                />
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#041628]/95 via-[#041628]/60 to-transparent p-2 sm:p-3 text-white text-left">
-                  <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-amber-400 block">{settings.associatePastorTitle || 'Youth Pastor & Admin'}</span>
-                  <h4 className="font-serif font-bold text-xs sm:text-sm text-white leading-tight">{settings.associatePastor || 'Pastor R. Franklin Rajendran'}</h4>
-                </div>
+                {(settings.pastorWelcomeCaptionSubtitle || settings.pastorWelcomeCaptionTitle) && (
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#041628]/95 via-[#041628]/60 to-transparent p-4 sm:p-5 text-white text-left">
+                    {settings.pastorWelcomeCaptionSubtitle && (
+                      <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 block">
+                        {settings.pastorWelcomeCaptionSubtitle}
+                      </span>
+                    )}
+                    {settings.pastorWelcomeCaptionTitle && (
+                      <h4 className="font-serif font-bold text-base sm:text-lg text-white leading-tight mt-0.5">
+                        {settings.pastorWelcomeCaptionTitle}
+                      </h4>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
