@@ -124,7 +124,7 @@ export default function Footer({ onOpenAdminAuth }) {
                 <span className="text-slate-400 font-mono text-[10px] sm:text-[11px] shrink-0">{settings.serviceTimings || '09:30 AM'}</span>
               </div>
               <div className="p-1.5 sm:p-2 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between items-center gap-2">
-                <span className="font-bold text-slate-300">Wednesday Study</span>
+                <span className="font-bold text-slate-300">Wednesday Prayer</span>
                 <span className="text-slate-400 font-mono text-[10px] sm:text-[11px] shrink-0">{settings.wednesdayTiming || '07:00 PM'}</span>
               </div>
               <div className="p-1.5 sm:p-2 rounded-lg bg-slate-900/80 border border-slate-800 flex justify-between items-center gap-2">
